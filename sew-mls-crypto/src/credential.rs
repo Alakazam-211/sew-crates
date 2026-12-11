@@ -124,7 +124,9 @@ impl SignatureKeyPair {
                 (scalar.as_slice().into(), public)
             }
             SignatureScheme::ED25519 => {
-                let sk = ed25519_dalek::SigningKey::generate(&mut OsRng);
+                let mut seed = Zeroizing::new([0u8; ed25519_dalek::SECRET_KEY_LENGTH]);
+                OsRng.fill_bytes(seed.as_mut());
+                let sk = ed25519_dalek::SigningKey::from_bytes(&seed);
                 let public = sk.verifying_key().to_bytes().to_vec();
                 (sk.as_bytes().as_slice().into(), public)
             }

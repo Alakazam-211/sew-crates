@@ -18,7 +18,7 @@ Browsers and web Apps don't use this plugin. They keep `@sew/voice`.
 ```toml
 [dependencies]
 tauri = { version = "2" }
-tauri-plugin-sew-voice = "0.9.7"
+tauri-plugin-sew-voice = "0.9.8"
 ```
 
 The plugin depends on `sew-call-client` and its path crates (`sew-lk-compat`, `sew-lkproto`,
@@ -322,8 +322,10 @@ Events go to every window as `sew-voice://<name>`:
   sign-out ends `credential_lost`.
 - `device_quota_exceeded`: each sign-in on a device enrols a new call device, and Sew caps how
   many a member has at once (devices of a sign-in that has ended don't count). Tell the person
-  the account has too many call devices, and that an admin can clear old ones, or that signing
-  out on another device frees one. The `errors` event before the end has the same code. The
+  the account has too many call devices, and that an admin can clear old ones, that signing
+  out on another device frees one, or that ending one of their own device sessions frees one at
+  once (`tauri-plugin-sew-app`'s `revoke_device`, see [tauri-app-sdk.md](tauri-app-sdk.md)).
+  The `errors` event before the end has the same code. The
   engine also reads an older Sew's forbidden `quota_exceeded` with no reason on device
   enrolment as this end; such a call ended `e2ee_refused` before.
 - Treat reasons you don't know as "call ended".

@@ -199,6 +199,8 @@ pub const NESTED: &[&str] = &[
     "Overwrite",
     "PolicyDigest",
     "PreviewImage",
+    "LinkPreviewInput",
+    "SenderPreview",
     "ProfileInput",
     "ProfilePatch",
     "ReactionSummary",
@@ -309,6 +311,7 @@ pub const NESTED: &[&str] = &[
     "MentionsRecord",
     "DeletedRecord",
     "PinRecord",
+    "LinkPreviewRecord",
     "ReactionRecord",
     "RemovedRecord",
     "AttachmentRecord",
@@ -561,6 +564,18 @@ pub fn all() -> Vec<WireType> {
             "api/messages",
             EditMessageRequest,
             "POST /api/v1/messages/{id}/edit"
+        ),
+        wire!(
+            Request,
+            "api/messages",
+            CreateMessageWithPreviewRequest,
+            "POST /api/v1/channels/{id}/messages (with link_preview)"
+        ),
+        wire!(
+            Request,
+            "api/messages",
+            EditMessageWithPreviewRequest,
+            "POST /api/v1/messages/{id}/edit (with link_preview)"
         ),
         wire!(
             Request,

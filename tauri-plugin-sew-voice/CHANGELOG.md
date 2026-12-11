@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.8 (2026-12-08, Sew 0.11.8)
+
+### Changed
+
+- The documentation of `wire::reason::DEVICE_QUOTA_EXCEEDED`, and its `cause` under
+  `ended.key_reasons` in `contracts/native-voice-contract.json`, name a third remedy: the
+  person can end one of their own device sessions (`tauri-plugin-sew-app`'s `revoke_device`),
+  which frees a call device at once. The reasons and payloads are unchanged.
+
+### Dependencies
+
+- Requires sew-call-client 0.9.8 and sew-proto 0.11.8.
+
 ## 0.9.7 (2026-11-28, Sew 0.11.7)
 
 Additive: a new end reason and `errors` code, and a new list in the contract file.

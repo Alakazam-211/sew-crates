@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.95"
 name = "sew-e2ee"
-version = "0.11.7"
+version = "0.11.8"
 build = false
 include = [
     "src/**",
@@ -60,12 +60,8 @@ features = [
 default-features = false
 
 [dependencies.ed25519-dalek]
-version = "2"
-features = [
-    "std",
-    "rand_core",
-    "zeroize",
-]
+version = "3"
+features = ["zeroize"]
 default-features = false
 
 [dependencies.openmls]
@@ -99,10 +95,10 @@ features = ["derive"]
 version = "1"
 
 [dependencies.sew-mls-crypto]
-version = "0.11.7"
+version = "0.11.8"
 
 [dependencies.sew-proto]
-version = "0.11.7"
+version = "0.11.8"
 
 [dependencies.sha2]
 version = "0.10"

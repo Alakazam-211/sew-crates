@@ -73,8 +73,9 @@ pub const EXPORT_FORMAT: u32 = 1;
 /// voice channel records `recording_required`, and recording records `trigger: required` for a
 /// recording a required room started. Minor 13 (Sew 0.10.0): channel records carry
 /// `members_can_leave`. Minor 14: full exports carry `dm_seen.ndjson` and
-/// `read_receipt_prefs.ndjson` (read receipts in DMs).
-pub const EXPORT_FORMAT_MINOR: u32 = 14;
+/// `read_receipt_prefs.ndjson` (read receipts in DMs). Minor 15: message records carry
+/// `previews_by_sender` and the text of a preview the sender supplied (`link_preview`).
+pub const EXPORT_FORMAT_MINOR: u32 = 15;
 
 /// The first export minor that carries BAN_MEMBERS (bit 47) itself.
 pub const EXPORT_MINOR_BAN_MEMBERS: u32 = 4;

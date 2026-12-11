@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.8 (2026-12-08, Sew 0.11.8)
+
+### Fixed
+
+- The 0.6.7 entry said tauri-plugin-sew-voice 0.9.7 had no API change. It is additive: a new
+  end reason and `errors` code, `device_quota_exceeded` (see its CHANGELOG). This crate's own
+  API and behaviour are unchanged.
+
+### Dependencies
+
+- Requires tauri-plugin-sew-voice 0.9.8 (a documentation change; see its
+  CHANGELOG).
+
 ## 0.6.7 (2026-11-28, Sew 0.11.7)
 
 No change to this crate's own API or behaviour. It moves to tauri-plugin-sew-voice 0.9.7

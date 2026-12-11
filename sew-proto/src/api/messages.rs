@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::api::extras::{Poll, PollInput};
 use crate::api::media::{CustomEmojiRef, LinkPreview};
 use crate::error::{Validate, ValidationError};
-use crate::http::Nonce;
+use crate::http::{Nonce, Patch};
 use crate::id::{Id, IdList};
 use crate::limits::{
     FORWARD_BODY_MAX_BYTES, MESSAGE_BODY_MAX_BYTES, PAGE_LIMIT_DEFAULT, PAGE_LIMIT_MAX,
@@ -16,6 +16,11 @@ use crate::time::Timestamp;
 /// Since 0.11.5: the feature flag of `GET /api/v1/messages/{id}` (one [`Message`], under the
 /// history read rule; listed in [`crate::mgmt::FEATURES`]).
 pub const FEATURE_MESSAGE_GET: &str = "message_get";
+
+/// Since 0.11.8: the feature flag of previews the sender supplies (`link_preview` on
+/// [`CreateMessageWithPreviewRequest`] and [`EditMessageWithPreviewRequest`],
+/// [`Message::sender_preview`]; listed in [`crate::mgmt::FEATURES`]).
+pub const FEATURE_SENDER_LINK_PREVIEWS: &str = "sender_link_previews";
 
 /// Longest Unicode emoji value in bytes.
 pub const EMOJI_VALUE_MAX_BYTES: usize = 64;
@@ -400,6 +405,11 @@ pub struct Message {
     /// The author (or a moderator) turned previews off for this message.
     #[serde(default)]
     pub previews_suppressed: bool,
+    /// Present when `previews` holds the one preview the sender supplied (its title and site
+    /// name are the sender's, not fetched by the server). Absent otherwise and from servers
+    /// that predate it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sender_preview: Option<SenderPreview>,
     /// The usable custom emoji of the body, ascending id; `[]` on tombstones.
     #[serde(default)]
     pub emojis: Vec<CustomEmojiRef>,
@@ -460,6 +470,88 @@ pub enum MessageKind {
 pub mod reasons {
     /// `422 invalid_state`: a system message (`Message.system`) cannot be edited.
     pub const SYSTEM_MESSAGE_IMMUTABLE: &str = "system_message_immutable";
+    /// `400 validation_failed`: a `link_preview` URL is not an absolute `http` or `https` URL
+    /// with a host and without user info, or is longer than 2,048 bytes.
+    pub const PREVIEW_URL_INVALID: &str = "preview_url_invalid";
+    /// `400 validation_failed`: `link_preview.url` is not one of the body's previewable links
+    /// (a bare `http(s)` link outside code, not `<url>`, not a labelled markdown link).
+    pub const PREVIEW_URL_NOT_IN_BODY: &str = "preview_url_not_in_body";
+    /// `400 validation_failed`: a `link_preview` text is empty after trimming, or holds a
+    /// control character or a bidirectional override or isolate.
+    pub const PREVIEW_TEXT_INVALID: &str = "preview_text_invalid";
+    /// `400 validation_failed`: a `link_preview` text is longer than its limit (`max`).
+    pub const PREVIEW_TEXT_TOO_LONG: &str = "preview_text_too_long";
+    /// `400 validation_failed`: `link_preview` together with `suppress_previews: true`.
+    pub const PREVIEW_WITH_SUPPRESS: &str = "preview_with_suppress";
+    /// `422 invalid_state`: the preview image upload is not a JPEG, PNG or WebP image that
+    /// decodes.
+    pub const PREVIEW_IMAGE_UNSUPPORTED: &str = "preview_image_unsupported";
+    /// `422 invalid_state`: the preview image upload is larger than its limit (`max`).
+    pub const PREVIEW_IMAGE_TOO_LARGE: &str = "preview_image_too_large";
+    /// `422 invalid_state`: an edit gives a `link_preview` to a message whose previews are
+    /// turned off.
+    pub const PREVIEWS_SUPPRESSED: &str = "previews_suppressed";
+}
+
+/// What marks a message's preview as the sender's (`Message.sender_preview`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[non_exhaustive]
+pub struct SenderPreview {
+    /// The canonical URL the sender gave. Informational only: clients open
+    /// `previews[0].url` and show its host.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub canonical_url: Option<String>,
+}
+
+impl SenderPreview {
+    /// A `SenderPreview` without a canonical URL.
+    pub fn new() -> Self {
+        SenderPreview::default()
+    }
+}
+
+/// A link preview the sender's device built (`link_preview` on create and edit). The server
+/// checks its shape and limits and never fetches anything for it. Text fields are plain text.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct LinkPreviewInput {
+    /// The link, exactly as it appears in the body (one of its previewable links); `http` or
+    /// `https`, at most 2,048 bytes, no user info.
+    pub url: String,
+    /// The page's canonical URL (same URL rules; need not be in the body).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub canonical_url: Option<String>,
+    /// The page title: 1–200 characters after trimming.
+    pub title: String,
+    /// The site name: 1–100 characters after trimming.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub site_name: Option<String>,
+    /// A finished upload of the caller in this channel (JPEG, PNG or WebP, at most 512 KiB),
+    /// not also in `upload_ids`. The server re-encodes it as the preview image and consumes
+    /// the upload; it never becomes an attachment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_upload_id: Option<Id>,
+}
+
+impl LinkPreviewInput {
+    /// A preview of `url` titled `title`, every optional field unset.
+    pub fn new(url: impl Into<String>, title: impl Into<String>) -> Self {
+        LinkPreviewInput {
+            url: url.into(),
+            canonical_url: None,
+            title: title.into(),
+            site_name: None,
+            image_upload_id: None,
+        }
+    }
+}
+
+impl Validate for LinkPreviewInput {
+    fn validate(&self) -> Result<(), ValidationError> {
+        // The rules carry reasons and need the body, so the server checks them.
+        Ok(())
+    }
 }
 
 impl Message {
@@ -491,6 +583,7 @@ impl Message {
             deleted_reason: None,
             previews: Vec::new(),
             previews_suppressed: false,
+            sender_preview: None,
             emojis: Vec::new(),
             poll: None,
             mentions_me: false,
@@ -681,6 +774,146 @@ impl Validate for EditMessageRequest {
     fn validate(&self) -> Result<(), ValidationError> {
         // A blank body is the server's `blank_body`, except on a message with live files.
         check_body("body", &self.body, MESSAGE_BODY_MAX_BYTES)
+    }
+}
+
+/// Body of `POST /api/v1/channels/{id}/messages` with a sender's preview (server flag
+/// `sender_link_previews`): every field of [`CreateMessageRequest`], with the same rules, plus
+/// `link_preview`. A server without the flag refuses `link_preview` as an unknown field.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct CreateMessageWithPreviewRequest {
+    /// The body: 1 byte to 16 KiB of UTF-8. Larger is `413 too_large`.
+    pub body: String,
+    /// A client nonce, 1–64 characters, echoed back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nonce: Option<Nonce>,
+    /// Post as a reply in this thread.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thread_root_id: Option<Id>,
+    /// For thread replies, also show it in the channel.
+    #[serde(default)]
+    pub also_send_to_channel: bool,
+    /// Reply to or quote a message.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reference: Option<ReferenceInput>,
+    /// Finished uploads of the caller in this channel to attach, 0–10, in display order.
+    /// With at least one, the body may be empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub upload_ids: Vec<Id>,
+    /// Build no link previews for this message (not with `link_preview`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub suppress_previews: bool,
+    /// Post a poll with the message (needs CREATE_POLLS). The body may then be empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub poll: Option<PollInput>,
+    /// Delete the author's draft for this channel and thread in the same write.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub clear_draft: bool,
+    /// The message's one link preview, built by the sender's device (needs EMBED_LINKS and
+    /// the policy `link_previews.enabled`). The server then builds no previews for the
+    /// message.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_preview: Option<LinkPreviewInput>,
+}
+
+impl CreateMessageWithPreviewRequest {
+    /// A post of `body` with every other field unset.
+    pub fn new(body: impl Into<String>) -> Self {
+        CreateMessageRequest {
+            body: body.into(),
+            nonce: None,
+            thread_root_id: None,
+            also_send_to_channel: false,
+            reference: None,
+            upload_ids: Vec::new(),
+            suppress_previews: false,
+            poll: None,
+            clear_draft: false,
+        }
+        .into()
+    }
+
+    /// The request without `link_preview`, and the preview.
+    pub fn split(self) -> (CreateMessageRequest, Option<LinkPreviewInput>) {
+        (
+            CreateMessageRequest {
+                body: self.body,
+                nonce: self.nonce,
+                thread_root_id: self.thread_root_id,
+                also_send_to_channel: self.also_send_to_channel,
+                reference: self.reference,
+                upload_ids: self.upload_ids,
+                suppress_previews: self.suppress_previews,
+                poll: self.poll,
+                clear_draft: self.clear_draft,
+            },
+            self.link_preview,
+        )
+    }
+}
+
+impl From<CreateMessageRequest> for CreateMessageWithPreviewRequest {
+    fn from(r: CreateMessageRequest) -> Self {
+        CreateMessageWithPreviewRequest {
+            body: r.body,
+            nonce: r.nonce,
+            thread_root_id: r.thread_root_id,
+            also_send_to_channel: r.also_send_to_channel,
+            reference: r.reference,
+            upload_ids: r.upload_ids,
+            suppress_previews: r.suppress_previews,
+            poll: r.poll,
+            clear_draft: r.clear_draft,
+            link_preview: None,
+        }
+    }
+}
+
+impl Validate for CreateMessageWithPreviewRequest {
+    fn validate(&self) -> Result<(), ValidationError> {
+        self.clone().split().0.validate()?;
+        if let Some(p) = &self.link_preview {
+            p.validate().map_err(|e| e.nested("link_preview"))?;
+        }
+        Ok(())
+    }
+}
+
+/// Body of `POST /api/v1/messages/{id}/edit` with a sender's preview (server flag
+/// `sender_link_previews`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct EditMessageWithPreviewRequest {
+    /// The new body (same rules as create).
+    pub body: String,
+    /// Absent: a sender's preview stays while its URL is still a previewable link of the new
+    /// body, else it goes. `null`: no preview (the server builds none for the message from
+    /// then on). A value: the message's one preview from now on (the same rules as on
+    /// create; without `image_upload_id` it has no image).
+    #[serde(default, skip_serializing_if = "Patch::is_keep")]
+    pub link_preview: Patch<LinkPreviewInput>,
+}
+
+impl EditMessageWithPreviewRequest {
+    /// An edit to `body` that keeps the preview as the body allows.
+    pub fn new(body: impl Into<String>) -> Self {
+        EditMessageWithPreviewRequest {
+            body: body.into(),
+            link_preview: Patch::Keep,
+        }
+    }
+}
+
+impl Validate for EditMessageWithPreviewRequest {
+    fn validate(&self) -> Result<(), ValidationError> {
+        check_body("body", &self.body, MESSAGE_BODY_MAX_BYTES)?;
+        if let Patch::Set(p) = &self.link_preview {
+            p.validate().map_err(|e| e.nested("link_preview"))?;
+        }
+        Ok(())
     }
 }
 

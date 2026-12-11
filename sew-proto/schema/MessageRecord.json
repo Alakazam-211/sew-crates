@@ -217,6 +217,39 @@
         }
       ]
     },
+    "LinkPreviewRecord": {
+      "additionalProperties": false,
+      "description": "The text of a message's preview the sender supplied (`MessageRecord.link_preview`, minor\n15).",
+      "properties": {
+        "canonical_url": {
+          "description": "The canonical URL the sender gave.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "site_name": {
+          "description": "The site name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "The title.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The link, as it appears in the body.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "title"
+      ],
+      "type": "object"
+    },
     "MentionsRecord": {
       "additionalProperties": false,
       "description": "Who a message (or revision) mentions.",
@@ -712,6 +745,17 @@
       "pattern": "^[1-9][0-9]{0,18}$",
       "type": "string"
     },
+    "link_preview": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LinkPreviewRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Minor 15: the text of the preview the sender supplied (its image is not exported)."
+    },
     "matched": {
       "description": "eDiscovery with keywords: a keyword matched.",
       "type": "boolean"
@@ -767,6 +811,10 @@
         }
       ],
       "description": "A poll."
+    },
+    "previews_by_sender": {
+      "description": "Minor 15: the server builds no link previews for the message (its sender supplied or\nremoved one).",
+      "type": "boolean"
     },
     "previews_suppressed": {
       "description": "Link previews turned off.",

@@ -939,6 +939,9 @@ fn message_full() -> Message {
         deleted_reason: Some(DeletedReason::Erased),
         previews: vec![media::link_preview_full(), media::link_preview_min()],
         previews_suppressed: true,
+        sender_preview: Some(SenderPreview {
+            canonical_url: Some("https://www.example.com/a".into()),
+        }),
         emojis: vec![media::emoji_ref_full(), media::emoji_ref_deleted()],
         poll: Some(extras::poll_full()),
         mentions_me: true,
@@ -989,6 +992,7 @@ fn message_min() -> Message {
         deleted_reason: None,
         previews: vec![],
         previews_suppressed: false,
+        sender_preview: None,
         emojis: vec![],
         poll: None,
         mentions_me: false,
@@ -1382,6 +1386,74 @@ impl Example for EditMessageRequest {
                 body: "Deploying 0.41.1 now.".into(),
             },
         )]
+    }
+}
+
+impl Example for CreateMessageWithPreviewRequest {
+    fn examples() -> Vec<(&'static str, Self)> {
+        vec![
+            (
+                "full",
+                CreateMessageWithPreviewRequest {
+                    body: "Looks good to me: https://example.com/a".into(),
+                    nonce: Some(Nonce::new("c1-7f3a")),
+                    thread_root_id: Some(ID_MESSAGE),
+                    also_send_to_channel: true,
+                    reference: Some(ReferenceInput {
+                        message_id: ID_MESSAGE,
+                        kind: ReferenceKind::Quote,
+                    }),
+                    upload_ids: vec![ID_ATTACHMENT],
+                    // Shape only: the server refuses it with `link_preview`.
+                    suppress_previews: true,
+                    poll: Some(crate::api::extras::PollInput {
+                        question: "Lunch?".into(),
+                        options: vec!["Tacos".into(), "Pizza".into()],
+                        max_choices: None,
+                        anonymous: false,
+                        results_visibility: None,
+                        duration_s: Some(3_600),
+                    }),
+                    clear_draft: true,
+                    link_preview: Some(link_preview_input_full()),
+                },
+            ),
+            (
+                "min",
+                CreateMessageWithPreviewRequest::new("Deploying 0.41.0 now."),
+            ),
+        ]
+    }
+}
+
+fn link_preview_input_full() -> LinkPreviewInput {
+    LinkPreviewInput {
+        url: "https://example.com/a".into(),
+        canonical_url: Some("https://www.example.com/a".into()),
+        title: "Example A".into(),
+        site_name: Some("Example".into()),
+        image_upload_id: Some(ID_ATTACHMENT),
+    }
+}
+
+impl Example for EditMessageWithPreviewRequest {
+    fn examples() -> Vec<(&'static str, Self)> {
+        let mut clear = EditMessageWithPreviewRequest::new("Deploying 0.41.1 now.");
+        clear.link_preview = Patch::Clear;
+        vec![
+            (
+                "full",
+                EditMessageWithPreviewRequest {
+                    body: "Deploying 0.41.1 now: https://example.com/a".into(),
+                    link_preview: Patch::Set(link_preview_input_full()),
+                },
+            ),
+            (
+                "keep",
+                EditMessageWithPreviewRequest::new("Deploying 0.41.1 now."),
+            ),
+            ("clear", clear),
+        ]
     }
 }
 

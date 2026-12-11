@@ -300,6 +300,10 @@ pub const PREVIEW_DESCRIPTION_MAX_CHARS: usize = 512;
 pub const PREVIEW_SITE_NAME_MAX_CHARS: usize = 100;
 /// Largest stored preview image side in pixels.
 pub const PREVIEW_IMAGE_SIDE: u32 = 800;
+/// Longest title of a preview the sender supplies, in characters.
+pub const SENDER_PREVIEW_TITLE_MAX_CHARS: usize = 200;
+/// Largest upload a sender's preview image may come from.
+pub const SENDER_PREVIEW_IMAGE_MAX_BYTES: u64 = 524_288;
 /// Largest GIF fetched for search media or attach (default of `[gifs] max_bytes`).
 pub const GIF_MAX_BYTES: u64 = 8_388_608;
 /// Custom emoji writes per member per space per window.

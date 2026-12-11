@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.8 (2026-12-08)
+
+- The version follows Sew 0.11.8.
+- Ed25519 keys and signatures now use the current major release of ed25519-dalek, which is built on a curve25519-dalek release that resolves advisory RUSTSEC-2026-0620. The same seed gives the same key and the same message the same signature as before.
+- With the `testing` feature, `TestDs::signing_key` returns the new major release's `SigningKey`.
+
 ## 0.11.7 (2026-11-28)
 
 - The version follows Sew 0.11.7. No API or behaviour change.

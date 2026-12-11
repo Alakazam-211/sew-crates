@@ -1022,6 +1022,13 @@ fn message_full() -> MessageRecord {
         mentions: Some(mentions_full()),
         custom_emoji_ids: vec![ID_EMOJI],
         previews_suppressed: true,
+        previews_by_sender: true,
+        link_preview: Some(LinkPreviewRecord {
+            url: "https://example.com/a".into(),
+            canonical_url: Some("https://www.example.com/a".into()),
+            title: "Example A".into(),
+            site_name: Some("Example".into()),
+        }),
         created_at: t(0),
         edited_at: Some(t(60_000)),
         deleted: Some(DeletedRecord {
@@ -1115,6 +1122,8 @@ impl Example for MessageRecord {
             mentions: None,
             custom_emoji_ids: Vec::new(),
             previews_suppressed: false,
+            previews_by_sender: false,
+            link_preview: None,
             created_at: t(0),
             edited_at: None,
             deleted: None,

@@ -1637,6 +1637,13 @@ pub struct MessageRecord {
     /// Link previews turned off.
     #[serde(default, skip_serializing_if = "is_false")]
     pub previews_suppressed: bool,
+    /// Minor 15: the server builds no link previews for the message (its sender supplied or
+    /// removed one).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub previews_by_sender: bool,
+    /// Minor 15: the text of the preview the sender supplied (its image is not exported).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_preview: Option<LinkPreviewRecord>,
     /// Created.
     pub created_at: Timestamp,
     /// Last edited.
@@ -1693,6 +1700,8 @@ impl MessageRecord {
             mentions: None,
             custom_emoji_ids: Vec::new(),
             previews_suppressed: false,
+            previews_by_sender: false,
+            link_preview: None,
             created_at,
             edited_at: None,
             deleted: None,
@@ -1705,6 +1714,36 @@ impl MessageRecord {
             context: false,
             matched: false,
             source: None,
+        }
+    }
+}
+
+/// The text of a message's preview the sender supplied (`MessageRecord.link_preview`, minor
+/// 15).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct LinkPreviewRecord {
+    /// The link, as it appears in the body.
+    pub url: String,
+    /// The canonical URL the sender gave.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub canonical_url: Option<String>,
+    /// The title.
+    pub title: String,
+    /// The site name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub site_name: Option<String>,
+}
+
+impl LinkPreviewRecord {
+    /// A record of `url` titled `title`, every optional field unset.
+    pub fn new(url: impl Into<String>, title: impl Into<String>) -> Self {
+        LinkPreviewRecord {
+            url: url.into(),
+            canonical_url: None,
+            title: title.into(),
+            site_name: None,
         }
     }
 }

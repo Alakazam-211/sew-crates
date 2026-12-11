@@ -129,8 +129,9 @@ pub mod reason {
     /// through before it ran out.
     pub const CREDENTIAL_EXPIRED: &str = "credential_expired";
     /// Sew refused to enrol this device because the account has too many call devices (also
-    /// the `errors` code). Tell the person to ask an admin to clear old devices, or to sign out
-    /// on another device.
+    /// the `errors` code). Tell the person to ask an admin to clear old devices, to sign out on
+    /// another device, or to end one of their own device sessions (`tauri-plugin-sew-app`'s
+    /// `revoke_device`), which frees a call device at once.
     pub const DEVICE_QUOTA_EXCEEDED: &str = "device_quota_exceeded";
     /// The app called `leave`.
     pub const LEFT: &str = "left";

@@ -992,6 +992,19 @@
         }
       ]
     },
+    "SenderPreview": {
+      "description": "What marks a message's preview as the sender's (`Message.sender_preview`).",
+      "properties": {
+        "canonical_url": {
+          "description": "The canonical URL the sender gave. Informational only: clients open\n`previews[0].url` and show its host.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "StopReason": {
       "description": "Why a recording stopped. Stored in `recordings.stop_reason`.",
       "oneOf": [
@@ -1535,6 +1548,17 @@
         }
       ],
       "description": "A reply, quote or forward reference."
+    },
+    "sender_preview": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SenderPreview"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Present when `previews` holds the one preview the sender supplied (its title and site\nname are the sender's, not fetched by the server). Absent otherwise and from servers\nthat predate it."
     },
     "seq": {
       "description": "The channel seq this message is current as of.",

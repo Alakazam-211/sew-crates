@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "LinkPreviewInput": {
+      "additionalProperties": false,
+      "description": "A link preview the sender's device built (`link_preview` on create and edit). The server\nchecks its shape and limits and never fetches anything for it. Text fields are plain text.",
+      "properties": {
+        "canonical_url": {
+          "description": "The page's canonical URL (same URL rules; need not be in the body).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image_upload_id": {
+          "description": "A finished upload of the caller in this channel (JPEG, PNG or WebP, at most 512 KiB),\nnot also in `upload_ids`. The server re-encodes it as the preview image and consumes\nthe upload; it never becomes an attachment.",
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "site_name": {
+          "description": "The site name: 1–100 characters after trimming.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "The page title: 1–200 characters after trimming.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The link, exactly as it appears in the body (one of its previewable links); `http` or\n`https`, at most 2,048 bytes, no user info.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Body of `POST /api/v1/messages/{id}/edit` with a sender's preview (server flag\n`sender_link_previews`).",
+  "properties": {
+    "body": {
+      "description": "The new body (same rules as create).",
+      "type": "string"
+    },
+    "link_preview": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LinkPreviewInput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Absent: a sender's preview stays while its URL is still a previewable link of the new\nbody, else it goes. `null`: no preview (the server builds none for the message from\nthen on). A value: the message's one preview from now on (the same rules as on\ncreate; without `image_upload_id` it has no image)."
+    }
+  },
+  "required": [
+    "body"
+  ],
+  "title": "EditMessageWithPreviewRequest",
+  "type": "object"
+}

@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.11.8 (2026-12-08)
+
+The version follows Sew 0.11.8. Additions only.
+
+### Added
+
+- **Previews the sender supplies.** The sender's device fetches a link's page details and
+  sends them with the message; the server checks their shape and limits and never fetches
+  anything for them. The feature flag is `api::messages::FEATURE_SENDER_LINK_PREVIEWS`
+  (`sender_link_previews`).
+  - `api::messages::LinkPreviewInput {url, canonical_url?, title, site_name?,
+    image_upload_id?}` (`#[non_exhaustive]`; `LinkPreviewInput::new(url, title)`).
+  - `api::messages::CreateMessageWithPreviewRequest`: every field of `CreateMessageRequest`
+    plus `link_preview`, with `new(body)`, `split()` and `From<CreateMessageRequest>`.
+    `api::messages::EditMessageWithPreviewRequest {body, link_preview: Patch<_>}`, with
+    `new(body)`. Both are `#[non_exhaustive]`. `CreateMessageRequest` and
+    `EditMessageRequest` are not `#[non_exhaustive]`, so they gain no field in this release;
+    the next breaking release folds `link_preview` into them, makes them
+    `#[non_exhaustive]` and removes the two new types.
+  - `Message.sender_preview: Option<SenderPreview>` (`SenderPreview {canonical_url?}`,
+    `#[non_exhaustive]`, `SenderPreview::new()`): present when `previews` holds the one
+    preview the sender supplied. Absent on the wire otherwise, so other messages serialize as
+    before.
+  - `api::messages::reasons`: `PREVIEW_URL_INVALID`, `PREVIEW_URL_NOT_IN_BODY`,
+    `PREVIEW_TEXT_INVALID`, `PREVIEW_TEXT_TOO_LONG`, `PREVIEW_WITH_SUPPRESS`,
+    `PREVIEW_IMAGE_UNSUPPORTED`, `PREVIEW_IMAGE_TOO_LARGE`, `PREVIEWS_SUPPRESSED`.
+  - `limits::SENDER_PREVIEW_TITLE_MAX_CHARS` and `limits::SENDER_PREVIEW_IMAGE_MAX_BYTES`.
+  - Export format minor 15 (`EXPORT_FORMAT_MINOR`): `MessageRecord.previews_by_sender` and
+    `MessageRecord.link_preview` (`export::LinkPreviewRecord {url, canonical_url?, title,
+    site_name?}`, `#[non_exhaustive]`, `LinkPreviewRecord::new(url, title)`; the image is
+    not exported).
+
+### Changed
+
+- The documentation of `e2ee::reasons::DEVICE_QUOTA_EXCEEDED` says which devices count toward
+  the cap: a device stops counting as soon as its login is signed out or revoked; a device
+  whose login expired still counts for up to 4 hours after the expiry, while its call may
+  still be running.
+
 ## 0.11.7 (2026-11-28)
 
 The version follows Sew 0.11.7. Additions only.

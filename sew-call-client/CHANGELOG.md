@@ -2,6 +2,22 @@
 
 <!-- Maintainers: an entry describes only what this crate or the sew-crates mirror changes (its code, its manifest, the mirror's Cargo.lock), never another workspace's lock. -->
 
+## 0.9.8 (2026-12-08, Sew 0.11.8)
+
+### Changed
+
+- The documentation of `EndReason::DeviceQuotaExceeded` names a third remedy: the person can
+  end one of their own device sessions (in a Tauri shell, `tauri-plugin-sew-app`'s
+  `revoke_device`), which frees a call device at once.
+
+### Dependencies
+
+- Requires the Sew crates at 0.11.8 (sew-proto, sew-lkproto, sew-lk-compat, sew-e2ee and
+  sew-noise). sew-e2ee 0.11.8 signs with the current major release of ed25519-dalek; keys and
+  signatures are unchanged. kessel-audio stays at 0.2.5.
+- The sew-crates mirror's Cargo.lock moves to the newest compatible releases of its
+  dependencies (serde_json, pin-project-lite, curve25519-dalek, Tauri and rustls among them).
+
 ## 0.9.7 (2026-11-28, Sew 0.11.7)
 
 Additive: new `E2eeEvent` and `EndReason` variants (both enums were already open to

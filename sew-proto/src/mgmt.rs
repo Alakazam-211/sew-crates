@@ -939,6 +939,9 @@ pub const FEATURES: &[&str] = &[
     // Since 0.9.0: rooms that record every call with more than one person (policy
     // `recording.required`, the App, Space and channel `required`, `Channel.recording_rule`).
     FEATURE_RECORDING_REQUIRED,
+    // Since 0.11.8: a preview the sender supplies (`link_preview` on create and edit,
+    // `Message.sender_preview`); the server builds no previews for such a message.
+    crate::api::messages::FEATURE_SENDER_LINK_PREVIEWS,
     // The server-governed Space (governance `server`, the `k2:server` owner).
     FEATURE_SERVER_GOVERNED_SPACE,
     // `spaces/unbind`, `spaces/release` and read-only orphan Spaces.

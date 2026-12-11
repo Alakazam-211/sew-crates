@@ -250,7 +250,10 @@ impl OpenMlsCrypto for MlsCrypto {
                 (k.to_bytes().to_vec(), pk)
             }),
             SignatureScheme::ED25519 => self.with_rng(|rng| {
-                let sk = ed25519_dalek::SigningKey::generate(rng);
+                // As ed25519-dalek's `generate`: the seed is the RNG's next 32 bytes.
+                let mut seed = zeroize::Zeroizing::new([0u8; ed25519_dalek::SECRET_KEY_LENGTH]);
+                rng.fill_bytes(seed.as_mut());
+                let sk = ed25519_dalek::SigningKey::from_bytes(&seed);
                 let pk = sk.verifying_key().to_bytes().to_vec();
                 (sk.to_bytes().to_vec(), pk)
             }),

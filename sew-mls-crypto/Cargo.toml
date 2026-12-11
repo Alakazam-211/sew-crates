@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.95"
 name = "sew-mls-crypto"
-version = "0.11.7"
+version = "0.11.8"
 build = "build.rs"
 include = [
     "src/**",
@@ -62,12 +62,8 @@ features = ["alloc"]
 default-features = false
 
 [dependencies.ed25519-dalek]
-version = "2"
-features = [
-    "std",
-    "rand_core",
-    "zeroize",
-]
+version = "3"
+features = ["zeroize"]
 default-features = false
 
 [dependencies.hkdf]
