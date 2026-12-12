@@ -2,6 +2,20 @@
 
 <!-- Maintainers: an entry describes only what this crate or the sew-crates mirror changes (its code, its manifest, the mirror's Cargo.lock), never another workspace's lock. -->
 
+## 0.9.9 (2026-12-12, Sew 0.11.9)
+
+No change to this crate's own API or behaviour.
+
+### Corrected
+
+- The 0.9.8 entry named rustls among the sew-crates mirror lock's moves. rustls stayed at
+  0.23.46 in the 0.11.8 mirror; rustls-pki-types moved.
+
+### Dependencies
+
+- Requires the Sew crates at 0.11.9 (sew-proto, sew-lkproto, sew-lk-compat, sew-e2ee and
+  sew-noise). kessel-audio stays at 0.2.5.
+
 ## 0.9.8 (2026-12-08, Sew 0.11.8)
 
 ### Changed

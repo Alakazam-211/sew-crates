@@ -40,7 +40,7 @@ Windows).
 
 ```toml
 [dependencies]
-sew-proto = "0.11.8"
+sew-proto = "0.11.9"
 serde_json = "1" # for the example below
 ```
 

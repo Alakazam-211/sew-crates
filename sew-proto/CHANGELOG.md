@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.9 (2026-12-12)
+
+- The version follows Sew 0.11.9. No API or behaviour change.
+
 ## 0.11.8 (2026-12-08)
 
 The version follows Sew 0.11.8. Additions only.

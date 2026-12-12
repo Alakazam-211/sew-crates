@@ -39,8 +39,7 @@ async fn a_real_lane_signs_in_hands_off_joins_and_signs_out() {
         .ok()
         .filter(|r| !r.is_empty());
 
-    let transport =
-        Arc::new(HttpTransport::new("sew-build (+https://github.com/Alakazam-211)", None).unwrap());
+    let transport = Arc::new(HttpTransport::new("sew-app-real-lane-test", None).unwrap());
     let lane = LaneClient::new(transport);
     let mut cfg = AppConfig::new("com.alakazamlabs.sew-app-real-lane");
     cfg.secrets = SecretChoice::Memory;

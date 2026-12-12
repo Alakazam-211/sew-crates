@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.9 (2026-12-12, Sew 0.11.9)
+
+No change to this crate's own API or behaviour. Its real-lane test sends its own User-Agent.
+
+### Dependencies
+
+- Requires tauri-plugin-sew-voice 0.9.9 (no API change; see its CHANGELOG).
+
 ## 0.6.8 (2026-12-08, Sew 0.11.8)
 
 ### Fixed
