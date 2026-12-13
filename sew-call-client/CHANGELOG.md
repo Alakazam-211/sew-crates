@@ -2,6 +2,15 @@
 
 <!-- Maintainers: an entry describes only what this crate or the sew-crates mirror changes (its code, its manifest, the mirror's Cargo.lock), never another workspace's lock. -->
 
+## 0.9.10 (2026-12-13, Sew 0.11.10)
+
+No change to this crate's own API or behaviour.
+
+### Dependencies
+
+- Requires the Sew crates at 0.11.10 (sew-proto, sew-lkproto, sew-lk-compat, sew-e2ee and
+  sew-noise). kessel-audio stays at 0.2.5.
+
 ## 0.9.9 (2026-12-12, Sew 0.11.9)
 
 No change to this crate's own API or behaviour.

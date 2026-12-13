@@ -5316,7 +5316,7 @@ dependencies = [
 
 [[package]]
 name = "sew-call-client"
-version = "0.9.9"
+version = "0.9.10"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -5360,7 +5360,7 @@ dependencies = [
 
 [[package]]
 name = "sew-e2ee"
-version = "0.11.9"
+version = "0.11.10"
 dependencies = [
  "aes-gcm 0.10.3",
  "ed25519-dalek",
@@ -5385,7 +5385,7 @@ dependencies = [
 
 [[package]]
 name = "sew-lk-compat"
-version = "0.11.9"
+version = "0.11.10"
 dependencies = [
  "aes-gcm 0.10.3",
  "aws-lc-rs",
@@ -5405,7 +5405,7 @@ dependencies = [
 
 [[package]]
 name = "sew-lkproto"
-version = "0.11.9"
+version = "0.11.10"
 dependencies = [
  "pbjson",
  "prost",
@@ -5414,7 +5414,7 @@ dependencies = [
 
 [[package]]
 name = "sew-mls-crypto"
-version = "0.11.9"
+version = "0.11.10"
 dependencies = [
  "aes-gcm 0.10.3",
  "chacha20poly1305 0.10.1",
@@ -5437,7 +5437,7 @@ dependencies = [
 
 [[package]]
 name = "sew-noise"
-version = "0.11.9"
+version = "0.11.10"
 dependencies = [
  "nnnoiseless",
  "realfft",
@@ -5447,7 +5447,7 @@ dependencies = [
 
 [[package]]
 name = "sew-proto"
-version = "0.11.9"
+version = "0.11.10"
 dependencies = [
  "schemars 1.2.3",
  "serde",
@@ -6150,7 +6150,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-sew-app"
-version = "0.6.9"
+version = "0.6.10"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -6176,7 +6176,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-sew-voice"
-version = "0.9.9"
+version = "0.9.10"
 dependencies = [
  "base64 0.22.1",
  "cpal",
