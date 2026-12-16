@@ -6,7 +6,12 @@ all-features = false
 
 [advisories]
 version = 2
+# Every unmaintained or unsound advisory in the whole graph counts, not only the workspace's own
+# dependencies; each exception below is listed with its reason.
+unmaintained = "all"
+unsound = "all"
 ignore = [
+  { id = "RUSTSEC-2024-0429", reason = "glib 0.18.5: the unsoundness is in the Iterator and DoubleEndedIterator impls of glib::VariantStrIter. Sew's assessment: glib comes only through Tauri's GTK3 stack on Linux (gtk, gdk, webkit2gtk, javascriptcore-rs, soup3 and their bindings), in the plugins' tauri feature graph; no Sew crate depends on glib directly or uses VariantStrIter. The fix is in glib 0.20, outside the GTK3 bindings Tauri 2 uses; clears when Tauri leaves GTK3." },
   { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4 is unmaintained. Sew's assessment: it comes only through Tauri's GTK3 stack (glib-macros, gtk3-macros) and is a proc-macro, run at compile time only, with no code in the built binary." },
   { id = "RUSTSEC-2026-0370", reason = "zvariant: an unmaintained notice only, with no vulnerability advisory. Reached on Linux through zbus 4: keyring's Secret Service backend, a default dependency of tauri-plugin-sew-app and behind the keyring-store feature (off by default) in sew-call-client and tauri-plugin-sew-voice. Reached on Linux through zbus 5: kessel-video's Linux backends, behind the video feature (off by default) in sew-call-client and tauri-plugin-sew-voice, and Tauri's notification and single-instance plugins in tauri-plugin-sew-app's default graph. Clears when these move to a maintained zbus. Any vulnerability advisory on these paths blocks." },
   { id = "RUSTSEC-2026-0371", reason = "zbus_names: an unmaintained notice only, with no vulnerability advisory. Reached on Linux through zbus 4: keyring's Secret Service backend, a default dependency of tauri-plugin-sew-app and behind the keyring-store feature (off by default) in sew-call-client and tauri-plugin-sew-voice. Reached on Linux through zbus 5: kessel-video's Linux backends, behind the video feature (off by default) in sew-call-client and tauri-plugin-sew-voice, and Tauri's notification and single-instance plugins in tauri-plugin-sew-app's default graph. Clears when these move to a maintained zbus. Any vulnerability advisory on these paths blocks." },

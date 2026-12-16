@@ -39,7 +39,7 @@ Not affiliated with or endorsed by LiveKit.
 
 ```toml
 [dependencies]
-sew-lkproto = "0.11.10"
+sew-lkproto = "0.11.11"
 prost = "0.14"
 ```
 

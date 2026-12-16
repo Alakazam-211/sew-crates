@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.11 (2026-12-16, Sew 0.11.11)
+
+No change to this crate's own API or behaviour.
+
+### Dependencies
+
+- Requires sew-call-client 0.9.11 and sew-proto 0.11.11.
+
 ## 0.9.10 (2026-12-13, Sew 0.11.10)
 
 No change to this crate's own API or behaviour.
