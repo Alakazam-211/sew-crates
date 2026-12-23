@@ -1081,3 +1081,294 @@ async fn each_camera_the_capture_opens_is_a_preview_generation() {
     assert_eq!(gone(next_preview(&late, "late")), 5);
     drop(preview);
 }
+
+// ───────────────────── the screen-recording permission and the system picker ─────────────────────
+
+/// kessel-video's Apple backend as the picker rule sees it: named `apple`, with the system
+/// picker only when `picker` (macOS 14 and later). The permission is `perm`'s script; a listed
+/// source opens only with it granted, a picked one without it (as `SCContentSharingPicker`'s
+/// filter does). Counts the permission reads and requests Sew makes, and the pickers shown.
+struct MacScreen {
+    perm: Arc<FakeBackend>,
+    media: Arc<FakeBackend>,
+    backend: &'static str,
+    picker: bool,
+    reads: AtomicUsize,
+    requests: AtomicUsize,
+    picks: AtomicUsize,
+}
+
+impl MacScreen {
+    fn new(backend: &'static str, picker: bool, perm: FakePermission) -> Arc<MacScreen> {
+        MacScreen::with_media(backend, picker, perm, FakeConfig::default())
+    }
+
+    fn with_media(
+        backend: &'static str,
+        picker: bool,
+        perm: FakePermission,
+        media: FakeConfig,
+    ) -> Arc<MacScreen> {
+        Arc::new(MacScreen {
+            perm: FakeBackend::new(fake(|c| c.screen_permission = perm)),
+            media: FakeBackend::new(media),
+            backend,
+            picker,
+            reads: AtomicUsize::new(0),
+            requests: AtomicUsize::new(0),
+            picks: AtomicUsize::new(0),
+        })
+    }
+
+    /// (permission reads, permission requests, pickers shown).
+    fn counts(&self) -> (usize, usize, usize) {
+        (
+            self.reads.load(Ordering::Acquire),
+            self.requests.load(Ordering::Acquire),
+            self.picks.load(Ordering::Acquire),
+        )
+    }
+}
+
+impl VideoBackend for MacScreen {
+    fn capabilities(&self) -> Capabilities {
+        let mut c = self.media.capabilities();
+        c.backend = self.backend;
+        c.screen.system_picker = self.picker;
+        c
+    }
+    fn now_us(&self) -> u64 {
+        self.media.now_us()
+    }
+    fn cameras(&self) -> Vec<CameraInfo> {
+        self.media.cameras()
+    }
+    fn camera_permission(&self) -> Permission {
+        self.media.camera_permission()
+    }
+    fn request_camera_permission(&self, done: kessel_video::Done<Permission>) {
+        self.media.request_camera_permission(done);
+    }
+    fn open_camera(
+        &self,
+        id: Option<&str>,
+        c: CaptureConstraints,
+        wake: Wake,
+    ) -> Result<Box<dyn FrameSource>, VideoError> {
+        self.media.open_camera(id, c, wake)
+    }
+    fn screen_permission(&self) -> Permission {
+        self.reads.fetch_add(1, Ordering::AcqRel);
+        self.perm.screen_permission()
+    }
+    fn request_screen_permission(&self, done: kessel_video::Done<Permission>) {
+        self.requests.fetch_add(1, Ordering::AcqRel);
+        self.perm.request_screen_permission(done);
+    }
+    fn screen_sources(&self) -> Result<Vec<ScreenSourceInfo>, VideoError> {
+        self.media.screen_sources()
+    }
+    fn pick_screen(
+        &self,
+        opts: PickOptions,
+        done: kessel_video::Done<Result<ScreenSelection, VideoError>>,
+    ) {
+        self.picks.fetch_add(1, Ordering::AcqRel);
+        if !self.picker {
+            return done(Err(VideoError::Unsupported("no system picker".into())));
+        }
+        self.media.pick_screen(opts, done);
+    }
+    fn open_screen(
+        &self,
+        source: &ScreenSelection,
+        c: CaptureConstraints,
+        wake: Wake,
+    ) -> Result<Box<dyn FrameSource>, VideoError> {
+        if matches!(source, ScreenSelection::Listed(_))
+            && self.perm.screen_permission() != Permission::Granted
+        {
+            return Err(VideoError::NoPermission);
+        }
+        self.media.open_screen(source, c, wake)
+    }
+    fn encoder(
+        &self,
+        config: EncoderConfig,
+        wake: Wake,
+    ) -> Result<Box<dyn VideoEncoder>, VideoError> {
+        self.media.encoder(config, wake)
+    }
+    fn decoder(
+        &self,
+        config: DecoderConfig,
+        wake: Wake,
+    ) -> Result<Box<dyn VideoDecoder>, VideoError> {
+        self.media.decoder(config, wake)
+    }
+    fn convert(
+        &self,
+        frame: &kessel_video::VideoFrame,
+        width: u32,
+        height: u32,
+        format: PixelFormat,
+    ) -> Result<kessel_video::VideoFrame, VideoError> {
+        self.media.convert(frame, width, height, format)
+    }
+    fn subscribe(&self) -> EventRx {
+        self.media.subscribe()
+    }
+    fn shutdown(&self) {
+        self.media.shutdown();
+        self.perm.shutdown();
+    }
+}
+
+fn mac_capture(m: &Arc<MacScreen>) -> VideoCapture {
+    VideoCapture::new(Arc::clone(m) as Arc<dyn VideoBackend>)
+}
+
+fn system_pick() -> ScreenPick {
+    ScreenPick::System {
+        parent_window: None,
+    }
+}
+
+fn asked_later(answer: Permission) -> FakePermission {
+    FakePermission::Prompt {
+        answer,
+        after: Duration::from_millis(5),
+    }
+}
+
+#[tokio::test]
+async fn on_macos_14_a_picker_share_never_reads_or_asks_the_screen_permission() {
+    for perm in [
+        asked_later(Permission::Granted),
+        asked_later(Permission::Denied),
+        FakePermission::Denied,
+        FakePermission::Restricted,
+        FakePermission::Granted,
+    ] {
+        let m = MacScreen::new("apple", true, perm);
+        let s = match mac_capture(&m)
+            .open_screen(system_pick(), screen_constraints(1920, 1080, 15))
+            .await
+        {
+            Ok(s) => s,
+            Err(e) => unreachable!("{perm:?}: the picker's choice should open: {e:?}"),
+        };
+        assert_eq!(s.kind(), CaptureKind::Screen);
+        assert_eq!(s.device(), None, "the picker's choice has no listed id");
+        assert_eq!(
+            m.counts(),
+            (0, 0, 1),
+            "{perm:?}: no permission read, no request, one picker"
+        );
+        if matches!(perm, FakePermission::Prompt { .. }) {
+            assert_eq!(
+                m.perm.screen_permission(),
+                Permission::NotDetermined,
+                "{perm:?}: never asked"
+            );
+        }
+        drop(s);
+    }
+
+    // A cancelled picker is still `picker_cancelled`, with nothing read or asked.
+    let m = MacScreen::with_media(
+        "apple",
+        true,
+        asked_later(Permission::Granted),
+        fake(|c| c.pick = FakePick::Cancel),
+    );
+    let e = mac_capture(&m)
+        .open_screen(system_pick(), screen_constraints(1920, 1080, 15))
+        .await
+        .unwrap_err();
+    assert_eq!(e.code(), "picker_cancelled");
+    assert_eq!(m.counts(), (0, 0, 1));
+}
+
+#[tokio::test]
+async fn on_macos_14_a_listed_share_asks_the_screen_permission_as_before() {
+    let listed = || ScreenPick::Listed("fake:display:0".into());
+
+    // Not asked yet: one request, then the source; the second share finds it granted.
+    let m = MacScreen::new("apple", true, asked_later(Permission::Granted));
+    let cap = mac_capture(&m);
+    let s = cap
+        .open_screen(listed(), screen_constraints(1920, 1080, 15))
+        .await
+        .expect("granted at the prompt");
+    assert_eq!(s.device(), Some("fake:display:0"));
+    let (reads, requests, picks) = m.counts();
+    assert!(reads >= 1, "the permission is read first");
+    assert_eq!((requests, picks), (1, 0), "one request, no picker");
+    drop(s);
+    cap.open_screen(listed(), screen_constraints(1920, 1080, 15))
+        .await
+        .expect("granted now");
+    assert_eq!(m.counts().1, 1, "granted: not asked again");
+
+    // Refused at the prompt: `screen_denied` after the one request.
+    let m = MacScreen::new("apple", true, asked_later(Permission::Denied));
+    let e = mac_capture(&m)
+        .open_screen(listed(), screen_constraints(1920, 1080, 15))
+        .await
+        .unwrap_err();
+    assert_eq!(e.code(), "screen_denied");
+    assert_eq!(m.counts().1, 1);
+
+    // Already refused: `screen_denied` without a request.
+    let m = MacScreen::new("apple", true, FakePermission::Denied);
+    let e = mac_capture(&m)
+        .open_screen(listed(), screen_constraints(1920, 1080, 15))
+        .await
+        .unwrap_err();
+    assert_eq!(e.code(), "screen_denied");
+    let (reads, requests, _) = m.counts();
+    assert!(reads >= 1);
+    assert_eq!(requests, 0);
+}
+
+#[tokio::test]
+async fn without_the_macos_14_picker_the_permission_is_asked_first_as_before() {
+    // Below macOS 14 (the Apple backend without a system picker): the permission is asked
+    // before the picker is refused as `screen_unsupported`.
+    let m = MacScreen::new("apple", false, asked_later(Permission::Granted));
+    let e = mac_capture(&m)
+        .open_screen(system_pick(), screen_constraints(1920, 1080, 15))
+        .await
+        .unwrap_err();
+    assert_eq!(e.code(), "screen_unsupported");
+    let (reads, requests, picks) = m.counts();
+    assert!(reads >= 1);
+    assert_eq!((requests, picks), (1, 0), "asked, no picker");
+    let m = MacScreen::new("apple", false, FakePermission::Denied);
+    let e = mac_capture(&m)
+        .open_screen(system_pick(), screen_constraints(1920, 1080, 15))
+        .await
+        .unwrap_err();
+    assert_eq!(e.code(), "screen_denied");
+    assert_eq!(m.counts().2, 0);
+
+    // Another backend's picker (Windows, the Linux portal, the fake): the permission is read
+    // and, when not determined, asked before the picker, as before.
+    for backend in ["windows", "linux", "fake"] {
+        let m = MacScreen::new(backend, true, asked_later(Permission::Granted));
+        if let Err(e) = mac_capture(&m)
+            .open_screen(system_pick(), screen_constraints(1920, 1080, 15))
+            .await
+        {
+            unreachable!("{backend}: should open: {e:?}");
+        }
+        let (reads, requests, picks) = m.counts();
+        assert!(reads >= 1, "{backend}: read");
+        assert_eq!(
+            (requests, picks),
+            (1, 1),
+            "{backend}: asked, then the picker"
+        );
+    }
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.12 (2026-12-23)
+
+The version follows Sew 0.11.12. No API or behaviour change; one documentation change:
+
+- `e2ee::reasons::DEVICE_QUOTA_EXCEEDED`: its documentation says that only older Sew servers
+  send it; current servers have no per-member device limit. The constant stays, and stays in
+  `e2ee::reasons::ALL`.
+
 ## 0.11.11 (2026-12-16)
 
 - The version follows Sew 0.11.11. No API or behaviour change.

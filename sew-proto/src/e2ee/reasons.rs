@@ -55,9 +55,9 @@ pub const E2EE_RELEASE_MALFORMED: &str = "e2ee_release_malformed";
 pub const DEVICE_REVOKED: &str = "device_revoked";
 /// `409`: the key is enrolled for another member.
 pub const DEVICE_KEY_IN_USE: &str = "device_key_in_use";
-/// `403 quota_exceeded`: a new device would pass the member's device cap. A device stops
-/// counting toward it as soon as its login is signed out or revoked; a device whose login
-/// expired still counts for up to 4 hours after the expiry, while its call may still be running.
+/// `403 quota_exceeded`: older Sew servers send it when a new device would pass the member's
+/// device cap. Current servers have no per-member device limit and never send it; clients keep
+/// handling it for the older ones.
 pub const DEVICE_QUOTA_EXCEEDED: &str = "device_quota_exceeded";
 /// `403`: key and device routes refuse act-as, as voice does.
 pub const AGENTS_NOT_IN_VOICE: &str = "agents_not_in_voice";

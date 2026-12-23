@@ -2,6 +2,25 @@
 
 <!-- Maintainers: an entry describes only what this crate or the sew-crates mirror changes (its code, its manifest, the mirror's Cargo.lock), never another workspace's lock. -->
 
+## 0.9.12 (2026-12-23, Sew 0.11.12)
+
+### Changed
+
+- On macOS 14 and later, `VideoCapture::open_screen` with `ScreenPick::System` no longer reads
+  or asks for the Screen Recording permission before it shows the system picker. The person's
+  choice in the picker is the consent, so a share started from the picker brings up no Screen
+  Recording prompt from this crate. A listed source (`ScreenPick::Listed`) still asks for the
+  permission when it hasn't been asked yet, and below macOS 14, where there is no system
+  picker, nothing changes.
+- `EndReason::DeviceQuotaExceeded`'s documentation says that only older Sew servers refuse an
+  enrolment for the number of devices; current servers have no such limit. Its handling is
+  unchanged.
+
+### Dependencies
+
+- Requires the Sew crates at 0.11.12 (sew-proto, sew-lkproto, sew-lk-compat, sew-e2ee and
+  sew-noise). kessel-audio stays at 0.2.5 and kessel-video at 0.1.9.
+
 ## 0.9.11 (2026-12-16, Sew 0.11.11)
 
 No change to this crate's own API or behaviour.

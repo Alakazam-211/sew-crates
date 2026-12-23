@@ -183,7 +183,7 @@ join calls on (see the [sew-crates](https://github.com/Alakazam-211/sew-crates) 
 ```toml
 [dependencies]
 tauri = "2"
-tauri-plugin-sew-voice = "0.9.11"
+tauri-plugin-sew-voice = "0.9.12"
 # For a JoinProvider like sew-call-client's example (its JoinProvider docs):
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 url = "2"
@@ -291,7 +291,7 @@ of each are in the
 | `ring` | `sew-voice:call-details` | Sets an incoming DM call's ring. |
 | `ring_ended` | `sew-voice:call-details` | Clears that ring. |
 | `video_caps` | `sew-voice:video` | Answers what video this build and device can do. |
-| `video_devices` | `sew-voice:video` | Lists the cameras, the chosen one and the camera and screen permissions. |
+| `video_devices` | `sew-voice:video` | Lists the cameras, the chosen one and the camera and screen permissions (on macOS 14 and later, a share through the system picker needs no screen permission). |
 | `set_video_device` | `sew-voice:video` | Chooses the camera, during a call too. |
 | `camera` | `sew-voice:video` | Turns this device's camera on or off in the call. |
 | `screen_sources` | `sew-voice:video` | Lists the displays and windows to share, with thumbnails. |
@@ -385,7 +385,7 @@ low-latency model, by Hendrik Schröter and the DeepFilterNet authors
 inference. Its weights are not in any crate: your app ships them.
 
 ```toml
-tauri-plugin-sew-voice = { version = "0.9.11", features = ["dfn3"] }
+tauri-plugin-sew-voice = { version = "0.9.12", features = ["dfn3"] }
 ```
 
 The four files come in a GitHub release asset of the Sew release the plugin belongs to, on
@@ -396,8 +396,8 @@ https://github.com/Alakazam-211/sew-releases/releases/download/v<sew-version>/se
 ```
 
 where `<sew-version>` is the Sew version in the heading of this release's CHANGELOG entry.
-For plugin 0.9.11 that is Sew 0.11.11:
-<https://github.com/Alakazam-211/sew-releases/releases/download/v0.11.11/sew-dfn3-0.11.11.tar.gz>
+For plugin 0.9.12 that is Sew 0.11.12:
+<https://github.com/Alakazam-211/sew-releases/releases/download/v0.11.12/sew-dfn3-0.11.12.tar.gz>
 (sha256 `153721fd5f9f33663da7d831b3b611adcb9ca9e65233a6128d94941ad48d6697`). Each release's
 `SHA256SUMS` and `release.json` carry the asset's sha256. The tarball holds a `dfn3/` folder
 with these files:
@@ -412,7 +412,7 @@ Fetch and check it at build time (the weights are not committed to your reposito
 example from `src-tauri/`:
 
 ```sh
-v=0.11.11
+v=0.11.12
 curl -fLO "https://github.com/Alakazam-211/sew-releases/releases/download/v$v/sew-dfn3-$v.tar.gz"
 echo "153721fd5f9f33663da7d831b3b611adcb9ca9e65233a6128d94941ad48d6697  sew-dfn3-$v.tar.gz" | sha256sum -c -
 tar -xzf "sew-dfn3-$v.tar.gz"   # writes dfn3/

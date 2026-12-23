@@ -192,7 +192,7 @@ impl KeyError {
         match self {
             KeyError::PinMismatch(_) => "ca_pin_mismatch",
             KeyError::Refused { .. } | KeyError::Session(_) => "e2ee_refused",
-            // The member has too many call devices: the host tells the person why.
+            // An older Sew: the member has too many call devices. The host tells the person.
             KeyError::Device(DeviceError::EnrollRefused {
                 status: 403,
                 reason: Some(r),
@@ -204,8 +204,8 @@ impl KeyError {
     }
 }
 
-/// The `errors.code` and `ended.reason` of a device enrolment refused at the member's device
-/// cap ([`crate::EndReason::DeviceQuotaExceeded`]).
+/// The `errors.code` and `ended.reason` of a device enrolment an older Sew refused at the
+/// member's device cap ([`crate::EndReason::DeviceQuotaExceeded`]).
 pub(crate) const DEVICE_QUOTA_EXCEEDED: &str = "device_quota_exceeded";
 
 fn refused(f: &ApiFailure) -> KeyError {

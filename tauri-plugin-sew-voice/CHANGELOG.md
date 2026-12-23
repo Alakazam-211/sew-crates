@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.12 (2026-12-23, Sew 0.11.12)
+
+### Changed
+
+- On macOS 14 and later, `screen` without `source` (the system picker) no longer asks for the
+  Screen Recording permission (through sew-call-client's `open_screen`). A share with a listed
+  `source` asks for it as before.
+- `video_devices`' `permission.screen` still reports the OS's Screen Recording state, which is
+  what listed sources need. Its documentation (`wire::VideoPermissions::screen`,
+  `wire::PermissionState::Prompt`, the README and the native voice SDK guide) now says that on
+  macOS 14 and later a picker share needs no permission, so `prompt` or `denied` there doesn't
+  stop one. The values and payloads are unchanged.
+- `wire::reason::DEVICE_QUOTA_EXCEEDED`'s documentation, and the native voice SDK guide, say
+  that only older Sew servers end a call `device_quota_exceeded`; current servers have no
+  per-account device limit. The code and its handling are unchanged.
+
+### Dependencies
+
+- Requires sew-call-client 0.9.12 and sew-proto 0.11.12.
+
 ## 0.9.11 (2026-12-16, Sew 0.11.11)
 
 No change to this crate's own API or behaviour.

@@ -39,8 +39,8 @@ The protobuf types come from `sew-lkproto`.
 
 ```toml
 [dependencies]
-sew-lk-compat = "0.11.11"
-sew-lkproto = "0.11.11"
+sew-lk-compat = "0.11.12"
+sew-lkproto = "0.11.12"
 prost = "0.14"
 ```
 

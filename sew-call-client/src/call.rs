@@ -58,10 +58,11 @@ pub enum EndReason {
     /// The keys refused the call.
     E2eeRefused,
     /// Sew refused to enrol this device because the account has too many call devices
-    /// (`device_quota_exceeded`; the `errors` event has the same code). Tell the person to ask
-    /// an admin to clear old devices, to sign out on another device, or to end one of their own
-    /// device sessions (in a Tauri shell, `tauri-plugin-sew-app`'s `revoke_device`), which frees
-    /// a call device at once.
+    /// (`device_quota_exceeded`; the `errors` event has the same code). Only older Sew servers
+    /// send it: current ones have no per-account device limit. Tell the person to ask an admin
+    /// to clear old devices, to sign out on another device, or to end one of their own device
+    /// sessions (in a Tauri shell, `tauri-plugin-sew-app`'s `revoke_device`), which frees a call
+    /// device at once.
     DeviceQuotaExceeded,
     /// Sew no longer accepts the call credential (another device took over: `replaced`, or a
     /// 4011 from a Sew older than 0.7.2 with no engine `Disconnect` before it).

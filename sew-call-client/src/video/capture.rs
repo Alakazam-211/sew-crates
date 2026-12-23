@@ -851,16 +851,25 @@ impl VideoCapture {
     /// listed source or the OS picker's choice ([`ScreenPick::System`] passes the parent window
     /// on, which Windows needs), then capture at `constraints` (see [`screen_constraints`]).
     /// The source's encoders take [`ContentHint::Screen`].
+    ///
+    /// On macOS 14 and later, [`ScreenPick::System`] neither reads nor asks the
+    /// screen-recording permission: the person's choice in the system picker is the consent, so
+    /// a picker share never brings up the Screen Recording prompt. A listed source still needs
+    /// the permission, and below macOS 14 (no system picker) the permission is asked first, as
+    /// before.
     pub async fn open_screen(
         &self,
         pick: ScreenPick,
         constraints: CaptureConstraints,
     ) -> Result<ScreenSource, CaptureError> {
-        let screen = self.capabilities().screen;
+        let caps = self.capabilities();
+        let screen = &caps.screen;
         if !screen.supported {
             return Err(CaptureError::ScreenUnsupported);
         }
-        self.screen_allowed().await?;
+        if !picker_is_consent(&caps, &pick) {
+            self.screen_allowed().await?;
+        }
         let (selection, device) = match pick {
             ScreenPick::Listed(id) => {
                 if !screen.list {
@@ -897,6 +906,16 @@ impl VideoCapture {
             device,
         )))
     }
+}
+
+/// Whether `pick` opens without the screen-recording permission: the system picker on
+/// kessel-video's Apple backend, which reports a picker only on macOS 14 and later
+/// (`SCContentSharingPicker`) and opens a picked filter without the permission. Elsewhere the
+/// permission is asked first, as before (Windows and Linux answer `Granted` without asking).
+fn picker_is_consent(caps: &Capabilities, pick: &ScreenPick) -> bool {
+    matches!(pick, ScreenPick::System { .. })
+        && caps.backend == "apple"
+        && caps.screen.system_picker
 }
 
 // ───────────────────────────── thumbnails ─────────────────────────────

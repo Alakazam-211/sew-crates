@@ -980,8 +980,8 @@ struct Flags {
     speak_denied: bool,
 }
 
-/// A key refusal's `errors` code as the call's end: `device_quota_exceeded` (Sew refused to
-/// enrol this device at the member's device cap) is its own end, every other code
+/// A key refusal's `errors` code as the call's end: `device_quota_exceeded` (an older Sew
+/// refused to enrol this device at the member's device cap) is its own end, every other code
 /// `e2ee_refused`.
 pub(crate) fn end_for_key_refusal(code: &str) -> EndReason {
     if code == crate::e2ee::session::DEVICE_QUOTA_EXCEEDED {

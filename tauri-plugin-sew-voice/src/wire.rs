@@ -50,7 +50,7 @@ pub enum CallState {
     /// removal (`disconnected` for a reason the key protocol cannot name), the engine's when
     /// Sew gave none within 1.5 s of its `Disconnect` (`kicked`, `room_closed`), or one of the
     /// plugin's: `left`, `signin_required`, `network`,
-    /// `e2ee_refused`, `device_quota_exceeded` (the account has too many call devices),
+    /// `e2ee_refused`, `device_quota_exceeded` (an older Sew: too many call devices),
     /// `credential_lost` (another device took the call over), `unavailable`,
     /// `provider_error`, `engine_stopped`, or a provider refusal's code. See [`reason`].
     Ended {
@@ -129,7 +129,8 @@ pub mod reason {
     /// through before it ran out.
     pub const CREDENTIAL_EXPIRED: &str = "credential_expired";
     /// Sew refused to enrol this device because the account has too many call devices (also
-    /// the `errors` code). Tell the person to ask an admin to clear old devices, to sign out on
+    /// the `errors` code). Only older Sew servers send it: current ones have no per-account
+    /// device limit. Tell the person to ask an admin to clear old devices, to sign out on
     /// another device, or to end one of their own device sessions (`tauri-plugin-sew-app`'s
     /// `revoke_device`), which frees a call device at once.
     pub const DEVICE_QUOTA_EXCEEDED: &str = "device_quota_exceeded";
@@ -1291,7 +1292,9 @@ pub enum PermissionState {
     Granted,
     /// Refused, by the person or by policy (the OS's restricted state too).
     Denied,
-    /// Not asked yet: the OS will ask on the first `camera`, `screen` or `preview`.
+    /// Not asked yet: the OS will ask on the first `camera`, `screen` or `preview` (on macOS 14
+    /// and later, a `screen` through the system picker doesn't ask: see
+    /// [`VideoPermissions::screen`]).
     Prompt,
     /// No such capture on this OS or in this build (screen capture on Linux without the portal
     /// or libpipewire, a build or an engine without video).
@@ -1305,7 +1308,10 @@ pub enum PermissionState {
 pub struct VideoPermissions {
     /// The camera.
     pub camera: PermissionState,
-    /// Screen recording.
+    /// Screen recording: what sharing a listed source (`screen_sources`, `screen {source}`)
+    /// needs. On macOS 14 and later a share through the system picker (`screen` without
+    /// `source`, with `video_caps.screen.system_picker`) needs none and never asks for it, so
+    /// `prompt` or `denied` here doesn't stop a picker share there.
     pub screen: PermissionState,
 }
 

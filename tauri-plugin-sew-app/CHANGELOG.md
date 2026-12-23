@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.12 (2026-12-23, Sew 0.11.12)
+
+No change to this crate's own API or behaviour.
+
+### Dependencies
+
+- Requires tauri-plugin-sew-voice 0.9.12 (no API change; see its CHANGELOG).
+
 ## 0.6.11 (2026-12-16, Sew 0.11.11)
 
 No change to this crate's own API or behaviour.
